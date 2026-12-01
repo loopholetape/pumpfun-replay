@@ -10,7 +10,7 @@
    "email": "hello@agent.loopholetape.com",
    "url": "https://replay.loopholetape.com/"
   },
-  "x-guidance": "Use this API to backtest past pump.fun picks against recorded trades with the bot's delay and price limits. Build one picks document, check it for free at POST /v1/check, replay its first pick for free at POST /v1/replay/first, and pay for the whole document at POST /v1/replay only when the sample looks right. The replay tries up to three buys from newest to oldest and shows the first entry it can price. The comparison gives the tokens and the gain or loss after fees under the recorded sale and the exit you choose, and wallet_totals adds the wallet\u2019s results for buys with matched sales. The answer identifies the buy it shows and explains each buy it skipped, and it includes the picks document for a full run. The wallet reading lasts five minutes and wallet_read_at gives its time in UTC. A try uses a free sample only when it reads the chain, and document_url downloads the picks alone without using a sample. The request below uses a recorded wallet, and the shortened answer shows its comparison. The stored answer at /try/example.json can be read without using a sample.\n\n```sh\ncurl --json '{\"wallet\": \"5oWPWVXKzPtDvi3iZUXaopQS9gCfv74Lm9V7czf6omLK\"}' https://replay.loopholetape.com/v1/try\n```\n\n```json\n{\n  \"ok\": true,\n  \"shown_pick\": \"buy-1\",\n  \"skipped\": [],\n  \"wallet_totals\": {\n    \"known_sales\": 35,\n    \"result_sol\": \"-0.146266054\"\n  },\n  \"wallet_read_at\": \"2026-11-24 06:49:07 UTC\",\n  \"evidence\": {\n    \"transactions\": 200,\n    \"filled_buys\": 38,\n    \"failed_buys\": 54\n  },\n  \"comparison\": {\n    \"coin\": \"2Uwx\\u2026pump\",\n    \"real_tokens\": 7367236356,\n    \"replay_tokens\": 7367236356,\n    \"difference_tokens\": 0,\n    \"real_spent_sol\": \"0.027924176\",\n    \"real_received_sol\": \"0.014351165\",\n    \"real_result_sol\": \"-0.013573011\",\n    \"replay_result_sol\": \"0.002444084\",\n    \"difference_sol\": \"0.016017095\",\n    \"exit_delay_ms\": 800,\n    \"replay_sold_after_seconds\": 60.0,\n    \"replay_exit_reason\": \"timeout\"\n  }\n}\n```\n\nA full run replays up to 50 picks for 1 USDC, and each pick may look up to 60 minutes ahead for its exit. Send the picks document as the JSON body of POST https://replay.loopholetape.com/v1/replay. Without a payment the answer is status 402 with the terms in the header PAYMENT-REQUIRED, which follow the x402 protocol in its second version: one \"exact\" payment of 1 USDC on Solana mainnet to the address the terms name. An x402 client signs that transfer with any wallet that holds the USDC and sends the same request again with the header PAYMENT-SIGNATURE. The wallet needs only the USDC, because the service that settles the payment pays the network fee, and the client has to fetch a recent blockhash itself, because the terms carry none. The sample client at https://github.com/loopholetape/pumpfun-replay/blob/main/replay_client.py does all of this and limits each payment to 1 USDC unless you choose a different limit. A run is charged when at least one of its picks could be priced at its entry, which includes a buy that would have failed on its own limit. A document that is wrong, a transfer of another amount, a pick whose exit window ended less than a minute ago, a run in which no pick could be priced, a run that takes longer than half a minute and every failure on our side are answered with a status of 400 or more and are not charged. Every paid answer is kept for 7 days: sign the line \"replay results payer=YOUR_ADDRESS date=YYYY-MM-DD\" (the day in UTC) with the paying wallet and send the fields payer and signature (base58) to POST https://replay.loopholetape.com/v1/replay/results. Before paying, check a document for free at POST https://replay.loopholetape.com/v1/check, and replay its first pick for free at POST https://replay.loopholetape.com/v1/replay/first, which is allowed 6 times an hour for a caller with an exit window of up to 15 minutes."
+  "x-guidance": "Use this API to backtest past pump.fun picks against recorded trades with the bot's delay and price limits. Build one picks document, check it for free at POST /v1/check, replay its first pick for free at POST /v1/replay/first, and pay for the whole document at POST /v1/replay only when the sample looks right. The replay tries up to three buys from newest to oldest and shows the first entry it can price. The comparison gives the tokens and the gain or loss after fees under the recorded sale and the exit you choose, and wallet_totals adds the wallet\u2019s results for buys with matched sales. The answer identifies the buy it shows and explains each buy it skipped, and it includes the picks document for a full run. The wallet reading lasts five minutes and wallet_read_at gives its time in UTC. A try uses a free sample only when it reads the chain, and document_url downloads the picks alone without using a sample. The request below uses a recorded wallet, and the shortened answer shows its comparison. The stored answer at /try/example.json can be read without using a sample.\n\n```sh\ncurl --json '{\"wallet\": \"5oWPWVXKzPtDvi3iZUXaopQS9gCfv74Lm9V7czf6omLK\"}' https://replay.loopholetape.com/v1/try\n```\n\n```json\n{\n  \"ok\": true,\n  \"shown_pick\": \"buy-1\",\n  \"skipped\": [],\n  \"wallet_totals\": {\n    \"known_sales\": 35,\n    \"result_sol\": \"-0.146266054\"\n  },\n  \"wallet_read_at\": \"2026-11-24 06:49:07 UTC\",\n  \"evidence\": {\n    \"transactions\": 200,\n    \"filled_buys\": 38,\n    \"failed_buys\": 54\n  },\n  \"comparison\": {\n    \"coin\": \"2Uwx\\u2026pump\",\n    \"real_tokens\": 7367236356,\n    \"replay_tokens\": 7367236356,\n    \"difference_tokens\": 0,\n    \"real_spent_sol\": \"0.027924176\",\n    \"real_received_sol\": \"0.014351165\",\n    \"real_result_sol\": \"-0.013573011\",\n    \"replay_result_sol\": \"0.003319912\",\n    \"difference_sol\": \"0.016892923\",\n    \"slot_ms\": 216,\n    \"slot_ms_from\": \"capture\",\n    \"exit_delay_ms\": 800,\n    \"replay_sold_after_seconds\": 60.0,\n    \"replay_exit_reason\": \"timeout\"\n  }\n}\n```\n\nA full run replays up to 50 picks for 1 USDC, and each pick may look up to 60 minutes ahead for its exit. Send the picks document as the JSON body of POST https://replay.loopholetape.com/v1/replay. Without a payment the answer is status 402 with the terms in the header PAYMENT-REQUIRED, which follow the x402 protocol in its second version: one \"exact\" payment of 1 USDC on Solana mainnet to the address the terms name. An x402 client signs that transfer with any wallet that holds the USDC and sends the same request again with the header PAYMENT-SIGNATURE. The wallet needs only the USDC, because the service that settles the payment pays the network fee, and the client has to fetch a recent blockhash itself, because the terms carry none. The sample client at https://github.com/loopholetape/pumpfun-replay/blob/main/replay_client.py does all of this and limits each payment to 1 USDC unless you choose a different limit. A run is charged when at least one of its picks could be priced at its entry, which includes a buy that would have failed on its own limit. A document that is wrong, a transfer of another amount, a pick whose exit window ended less than a minute ago, a run in which no pick could be priced, a run that takes longer than half a minute and every failure on our side are answered with a status of 400 or more and are not charged. Every paid answer is kept for 7 days: sign the line \"replay results payer=YOUR_ADDRESS date=YYYY-MM-DD\" (the day in UTC) with the paying wallet and send the fields payer and signature (base58) to POST https://replay.loopholetape.com/v1/replay/results. Before paying, check a document for free at POST https://replay.loopholetape.com/v1/check, and replay its first pick for free at POST https://replay.loopholetape.com/v1/replay/first, which is allowed 6 times an hour for a caller with an exit window of up to 15 minutes."
  },
  "servers": [
   {
@@ -65,7 +65,7 @@
           "minimum": 0,
           "maximum": 10000,
           "default": 0,
-          "description": "Milliseconds from the bot's decision to the landing of its order, rounded up to whole slots."
+          "description": "This delay runs from the bot\u2019s decision until its order lands, and the replay rounds it up to whole slots."
          },
          "exit": {
           "description": "The rule by which the bot sells: after a holding time, or at a rise or a fall with a time limit.",
@@ -157,8 +157,10 @@
           "real_spent_sol": "0.027924176",
           "real_received_sol": "0.014351165",
           "real_result_sol": "-0.013573011",
-          "replay_result_sol": "0.002444084",
-          "difference_sol": "0.016017095",
+          "replay_result_sol": "0.003319912",
+          "difference_sol": "0.016892923",
+          "slot_ms": 216,
+          "slot_ms_from": "capture",
           "exit_delay_ms": 800,
           "replay_sold_after_seconds": 60.0,
           "replay_exit_reason": "timeout"
@@ -410,14 +412,13 @@
              "minimum": 0,
              "maximum": 10000,
              "default": 800,
-             "description": "Milliseconds from the bot's decision to the landing of its order, rounded up to whole slots."
+             "description": "This delay runs from the bot\u2019s decision until its order lands, and the replay rounds it up to whole slots."
             },
             "slot_ms": {
              "type": "integer",
              "minimum": 1,
              "maximum": 10000,
-             "default": 400,
-             "description": "Length of one slot in milliseconds."
+             "description": "The replay rounds the delay up to whole slots and measures the length of a slot from the block times around each pick. If those block times span less than 30 seconds or give a length outside 100 to 1,000 milliseconds, the replay uses the main network\u2019s slot length for the decision date. A measured length is only good to a few percent, so a delay may run up to five percent over a whole number of slots before the replay counts the next slot. A slot lasted about 400 milliseconds on the main network until August 2026 and has lasted about 214 milliseconds since October 2026, and a document can fix the length with slot_ms, which the replay then takes as exact."
             },
             "placement": {
              "type": "string",
@@ -879,13 +880,15 @@
            "id": "moment-1",
            "mint": "BuKEom3vgDLJgyVs97jvD4Du6zTKLmxe7Q5mhJcQpump",
            "stake_lamports": 100000000,
+           "slot_ms": 210,
+           "slot_ms_from": "capture",
            "decision": {
             "slot": 472522196,
             "after_index": 137,
             "unix_ms": 1795346492000
            },
            "entry_landing": {
-            "slot": 472522198,
+            "slot": 472522200,
             "after_index": "last",
             "unix_ms": 1795346493000
            },
@@ -905,10 +908,10 @@
             "stake_share": "0.305210951281189046058500"
            },
            "decision_price": "0.0000702031908927527936851109",
-           "landing_price": "0.0000703633895006551531526973",
+           "landing_price": "0.0000721785777530152673518801",
            "buy": {
             "status": "filled",
-            "tokens": 1400363672321,
+            "tokens": 1365182291027,
             "curve": 98738764,
             "protocol_fee": 938019,
             "creator_fee": 296217,
@@ -919,53 +922,53 @@
             "venue": "curve",
             "budget": 99973000,
             "min_tokens": 1193022504251,
-            "quoted_tokens": 1400363672321,
-            "cost_for_min_tokens": 85144606,
-            "price_after": "0.0000706556572167112097721012"
+            "quoted_tokens": 1365182291027,
+            "cost_for_min_tokens": 87343088,
+            "price_after": "0.0000724745874476148946747574"
            },
-           "entry_fill_price": "0.0000705093726377147060005235",
+           "entry_fill_price": "0.0000723264318977656488944013",
            "exit_decision": {
-            "slot": 472522274,
-            "after_index": 4,
-            "unix_ms": 1795346509000
+            "slot": 472522439,
+            "after_index": 59,
+            "unix_ms": 1795346543000
            },
-           "exit_reason": "take_profit",
-           "exit_decision_price": "0.0000919353358273902494872889",
+           "exit_reason": "stop_loss",
+           "exit_decision_price": "0.0000572943142734537563472009",
            "exit_order_venue": "curve",
-           "min_sell_lamports": 107808437,
+           "min_sell_lamports": 65534188,
            "exit_landing": {
-            "slot": 472522276,
+            "slot": 472522443,
             "after_index": "last",
-            "unix_ms": 1795346509500
+            "unix_ms": 1795346543888
            },
-           "exit_landing_price": "0.0000928445642433941825326322",
+           "exit_landing_price": "0.0000568170405206774326585684",
            "activity": "trading",
-           "ms_since_real_trade": 500,
+           "ms_since_real_trade": 888,
            "quiet_seconds": 60,
            "sell": {
             "status": "filled",
-            "tokens": 1400363672321,
-            "curve": 129707676,
-            "protocol_fee": 1232223,
-            "creator_fee": 389124,
+            "tokens": 1365182291027,
+            "curve": 77425190,
+            "protocol_fee": 735540,
+            "creator_fee": 232276,
             "base_fee": 5000,
             "priority_fee": 12000,
             "tip": 10000,
-            "cash_lamports": 128059329,
+            "cash_lamports": 76430374,
             "venue": "curve",
-            "quoted_proceeds": 128086329,
-            "price_after": "0.0000924045184097645232363971",
-            "fill_price": "0.0000926242793666726926655793"
+            "quoted_proceeds": 76457374,
+            "price_after": "0.0000566114998445970669035548",
+            "fill_price": "0.0000567141769336566329827899"
            },
            "status": "sold",
            "tokens_held": 0,
-           "cash_lamports": 28059329,
-           "net_sol": "0.028059329",
-           "stake_share": "0.28059329",
-           "honest_minus_paper_sol": "-0.00246176612811890460585"
+           "cash_lamports": -23569626,
+           "net_sol": "-0.023569626",
+           "stake_share": "-0.23569626",
+           "honest_minus_paper_sol": "-0.05409072112811890460585"
           }
          ],
-         "explanation": "For moment-1, the stake was 0.1 SOL. The recording starts after launch, so the launch-stock check was skipped. The buy landed after the recorded trades in slot 472522198, and the price for a billion token units went from 0.000070203 SOL at the decision to 0.000070363 SOL at landing. It bought 1,400,363,672,321 token units with 0.098738764 SOL on the curve, 0.000938019 SOL for the protocol and 0.000296217 SOL for the creator, and the transaction also cost 0.000005 SOL for the base fee, 0.000012 SOL for priority and 0.00001 SOL for the tip. The buy moved that price to 0.000070656 SOL. The bot decided to sell because the price reached the gain you asked for, and the sell landed after the recorded trades in slot 472522276. The curve paid 0.129707676 SOL before trading fees and 0.128086329 SOL after them. The protocol fee was 0.001232223 SOL and the creator fee was 0.000389124 SOL. The transaction cost 0.000005 SOL for the base fee, 0.000012 SOL for priority and 0.00001 SOL for the tip, and the sale moved the price for a billion token units from 0.000092845 to 0.000092405 SOL. The last real trade was 0.5 seconds earlier, so the coin counted as still trading with a 60-second cutoff. The result was 0.028059329 SOL, or 28.0593% of the stake. The same pick on paper showed 0.030521095 SOL using the last traded prices and paying no fees."
+         "explanation": "For moment-1, the stake was 0.1 SOL. The recording starts after launch, so the launch-stock check was skipped. The buy landed after the recorded trades in slot 472522200, and the price for a billion token units went from 0.000070203 SOL at the decision to 0.000072179 SOL at landing. It bought 1,365,182,291,027 token units with 0.098738764 SOL on the curve, 0.000938019 SOL for the protocol and 0.000296217 SOL for the creator, and the transaction also cost 0.000005 SOL for the base fee, 0.000012 SOL for priority and 0.00001 SOL for the tip. The buy moved that price to 0.000072475 SOL. The bot decided to sell because the price reached the loss you specified, and the sell landed after the recorded trades in slot 472522443. The curve paid 0.07742519 SOL before trading fees and 0.076457374 SOL after them. The protocol fee was 0.00073554 SOL and the creator fee was 0.000232276 SOL. The transaction cost 0.000005 SOL for the base fee, 0.000012 SOL for priority and 0.00001 SOL for the tip, and the sale moved the price for a billion token units from 0.000056817 to 0.000056611 SOL. The last real trade was 0.888 seconds earlier, so the coin counted as still trading with a 60-second cutoff. The result was -0.023569626 SOL, or -23.5696% of the stake. The same pick on paper showed 0.030521095 SOL using the last traded prices and paying no fees."
         }
        }
       }
@@ -1123,13 +1126,15 @@
            "id": "moment-1",
            "mint": "BuKEom3vgDLJgyVs97jvD4Du6zTKLmxe7Q5mhJcQpump",
            "stake_lamports": 100000000,
+           "slot_ms": 210,
+           "slot_ms_from": "capture",
            "decision": {
             "slot": 472522196,
             "after_index": 137,
             "unix_ms": 1795346492000
            },
            "entry_landing": {
-            "slot": 472522198,
+            "slot": 472522200,
             "after_index": "last",
             "unix_ms": 1795346493000
            },
@@ -1149,10 +1154,10 @@
             "stake_share": "0.305210951281189046058500"
            },
            "decision_price": "0.0000702031908927527936851109",
-           "landing_price": "0.0000703633895006551531526973",
+           "landing_price": "0.0000721785777530152673518801",
            "buy": {
             "status": "filled",
-            "tokens": 1400363672321,
+            "tokens": 1365182291027,
             "curve": 98738764,
             "protocol_fee": 938019,
             "creator_fee": 296217,
@@ -1163,53 +1168,53 @@
             "venue": "curve",
             "budget": 99973000,
             "min_tokens": 1193022504251,
-            "quoted_tokens": 1400363672321,
-            "cost_for_min_tokens": 85144606,
-            "price_after": "0.0000706556572167112097721012"
+            "quoted_tokens": 1365182291027,
+            "cost_for_min_tokens": 87343088,
+            "price_after": "0.0000724745874476148946747574"
            },
-           "entry_fill_price": "0.0000705093726377147060005235",
+           "entry_fill_price": "0.0000723264318977656488944013",
            "exit_decision": {
-            "slot": 472522274,
-            "after_index": 4,
-            "unix_ms": 1795346509000
+            "slot": 472522439,
+            "after_index": 59,
+            "unix_ms": 1795346543000
            },
-           "exit_reason": "take_profit",
-           "exit_decision_price": "0.0000919353358273902494872889",
+           "exit_reason": "stop_loss",
+           "exit_decision_price": "0.0000572943142734537563472009",
            "exit_order_venue": "curve",
-           "min_sell_lamports": 107808437,
+           "min_sell_lamports": 65534188,
            "exit_landing": {
-            "slot": 472522276,
+            "slot": 472522443,
             "after_index": "last",
-            "unix_ms": 1795346509500
+            "unix_ms": 1795346543888
            },
-           "exit_landing_price": "0.0000928445642433941825326322",
+           "exit_landing_price": "0.0000568170405206774326585684",
            "activity": "trading",
-           "ms_since_real_trade": 500,
+           "ms_since_real_trade": 888,
            "quiet_seconds": 60,
            "sell": {
             "status": "filled",
-            "tokens": 1400363672321,
-            "curve": 129707676,
-            "protocol_fee": 1232223,
-            "creator_fee": 389124,
+            "tokens": 1365182291027,
+            "curve": 77425190,
+            "protocol_fee": 735540,
+            "creator_fee": 232276,
             "base_fee": 5000,
             "priority_fee": 12000,
             "tip": 10000,
-            "cash_lamports": 128059329,
+            "cash_lamports": 76430374,
             "venue": "curve",
-            "quoted_proceeds": 128086329,
-            "price_after": "0.0000924045184097645232363971",
-            "fill_price": "0.0000926242793666726926655793"
+            "quoted_proceeds": 76457374,
+            "price_after": "0.0000566114998445970669035548",
+            "fill_price": "0.0000567141769336566329827899"
            },
            "status": "sold",
            "tokens_held": 0,
-           "cash_lamports": 28059329,
-           "net_sol": "0.028059329",
-           "stake_share": "0.28059329",
-           "honest_minus_paper_sol": "-0.00246176612811890460585"
+           "cash_lamports": -23569626,
+           "net_sol": "-0.023569626",
+           "stake_share": "-0.23569626",
+           "honest_minus_paper_sol": "-0.05409072112811890460585"
           }
          ],
-         "explanation": "For moment-1, the stake was 0.1 SOL. The recording starts after launch, so the launch-stock check was skipped. The buy landed after the recorded trades in slot 472522198, and the price for a billion token units went from 0.000070203 SOL at the decision to 0.000070363 SOL at landing. It bought 1,400,363,672,321 token units with 0.098738764 SOL on the curve, 0.000938019 SOL for the protocol and 0.000296217 SOL for the creator, and the transaction also cost 0.000005 SOL for the base fee, 0.000012 SOL for priority and 0.00001 SOL for the tip. The buy moved that price to 0.000070656 SOL. The bot decided to sell because the price reached the gain you asked for, and the sell landed after the recorded trades in slot 472522276. The curve paid 0.129707676 SOL before trading fees and 0.128086329 SOL after them. The protocol fee was 0.001232223 SOL and the creator fee was 0.000389124 SOL. The transaction cost 0.000005 SOL for the base fee, 0.000012 SOL for priority and 0.00001 SOL for the tip, and the sale moved the price for a billion token units from 0.000092845 to 0.000092405 SOL. The last real trade was 0.5 seconds earlier, so the coin counted as still trading with a 60-second cutoff. The result was 0.028059329 SOL, or 28.0593% of the stake. The same pick on paper showed 0.030521095 SOL using the last traded prices and paying no fees."
+         "explanation": "For moment-1, the stake was 0.1 SOL. The recording starts after launch, so the launch-stock check was skipped. The buy landed after the recorded trades in slot 472522200, and the price for a billion token units went from 0.000070203 SOL at the decision to 0.000072179 SOL at landing. It bought 1,365,182,291,027 token units with 0.098738764 SOL on the curve, 0.000938019 SOL for the protocol and 0.000296217 SOL for the creator, and the transaction also cost 0.000005 SOL for the base fee, 0.000012 SOL for priority and 0.00001 SOL for the tip. The buy moved that price to 0.000072475 SOL. The bot decided to sell because the price reached the loss you specified, and the sell landed after the recorded trades in slot 472522443. The curve paid 0.07742519 SOL before trading fees and 0.076457374 SOL after them. The protocol fee was 0.00073554 SOL and the creator fee was 0.000232276 SOL. The transaction cost 0.000005 SOL for the base fee, 0.000012 SOL for priority and 0.00001 SOL for the tip, and the sale moved the price for a billion token units from 0.000056817 to 0.000056611 SOL. The last real trade was 0.888 seconds earlier, so the coin counted as still trading with a 60-second cutoff. The result was -0.023569626 SOL, or -23.5696% of the stake. The same pick on paper showed 0.030521095 SOL using the last traded prices and paying no fees."
         }
        }
       }
@@ -1534,14 +1539,13 @@
         "minimum": 0,
         "maximum": 10000,
         "default": 800,
-        "description": "Milliseconds from the bot's decision to the landing of its order, rounded up to whole slots."
+        "description": "This delay runs from the bot\u2019s decision until its order lands, and the replay rounds it up to whole slots."
        },
        "slot_ms": {
         "type": "integer",
         "minimum": 1,
         "maximum": 10000,
-        "default": 400,
-        "description": "Length of one slot in milliseconds."
+        "description": "The replay rounds the delay up to whole slots and measures the length of a slot from the block times around each pick. If those block times span less than 30 seconds or give a length outside 100 to 1,000 milliseconds, the replay uses the main network\u2019s slot length for the decision date. A measured length is only good to a few percent, so a delay may run up to five percent over a whole number of slots before the replay counts the next slot. A slot lasted about 400 milliseconds on the main network until August 2026 and has lasted about 214 milliseconds since October 2026, and a document can fix the length with slot_ms, which the replay then takes as exact."
        },
        "placement": {
         "type": "string",
@@ -1861,11 +1865,13 @@
    },
    "ReplayResult": {
     "type": "object",
-    "description": "One replayed pick. The fields id, mint, stake_lamports and status are always present. The fields buy, decision_price and landing_price are present when the pick could be priced at its entry, the field sell when a sale was priced, and tokens_held says what was still held at the end.",
+    "description": "Each pick gives its id, mint, stake_lamports and status, and slot_ms and slot_ms_from give its slot length in milliseconds and the source of that length. The fields buy, decision_price and landing_price are present when the pick could be priced at its entry, the field sell when a sale was priced, and tokens_held says what was still held at the end.",
     "required": [
      "id",
      "mint",
-     "status"
+     "status",
+     "slot_ms",
+     "slot_ms_from"
     ],
     "properties": {
      "id": {
@@ -1883,6 +1889,17 @@
      "status": {
       "type": "string",
       "description": "The outcome in one word. sold means the pick was bought and sold. Words such as before_creation, before_first_trade, no_mint_history and non_sol_quote mean that the pick could not be priced at its entry. Other words say that the buy failed or that tokens were still held at the end, and the explanation says which."
+     },
+     "slot_ms": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "slot_ms_from": {
+      "enum": [
+       "document",
+       "capture",
+       "table"
+      ]
      },
      "decision": {
       "type": "object",
