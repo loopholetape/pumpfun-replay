@@ -1990,6 +1990,11 @@
       "type": "integer",
       "description": "This is the slot in which the coin was created."
      },
+     "mayhem_agent_trades": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "This counts the trades by the agent of pump.fun\u2019s Mayhem mode that the replay priced while the position was open."
+     },
      "real_buy_block0_tax_lamports": {
       "type": "integer",
       "description": "This amount gives the block 0 tax in lamports that the wallet paid on the buy being replaced."
@@ -2200,6 +2205,11 @@
        "status": {
         "type": "string",
         "description": "The outcome in one word. sold means the pick was bought and sold. Words such as before_creation, before_first_trade, no_mint_history and non_sol_quote mean that the pick could not be priced at its entry. Other words say that the buy failed or that tokens were still held at the end, and the explanation says which."
+       },
+       "mayhem_agent_trades": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "This counts the trades by the agent of pump.fun\u2019s Mayhem mode that the replay priced while the position was open."
        },
        "decision": {
         "type": "object",
