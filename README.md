@@ -19,6 +19,14 @@ The answer also holds the wallet's last buys, up to fifty of them, as a picks do
 python replay_client.py buy --wallet YOUR_WALLET --keypair your-keypair.json
 ```
 
+## Was the creation slot worth pump.fun's block 0 tax?
+
+Since December 4, 2026, pump.fun charges 1 percent on every buy and sale that lands in the slot in which a coin was created, to every wallet but the one named as its creator, which the guide at [loopholetape.com/errors/block0-tax](https://loopholetape.com/errors/block0-tax) explains with the transaction that set the rate. With `--block0` the try picks the wallet's newest buy that paid this tax and prices it twice, once where it really landed and once as the first order of the next slot without the tax, so you see what the first block cost and what it bought. A full run does the same for every taxed buy among the wallet's last buys.
+
+```
+python replay_client.py try YOUR_WALLET --block0
+```
+
 ## Try it with a picks document
 
 You can check a document for free and replay its first pick for free when it fits the sample limits.
@@ -66,7 +74,7 @@ python replay_client.py sample example_picks.json
 }
 ```
 
-A pick names the coin by its mint address, the moment the bot decided, the SOL it would put in with fees included, the slippage it allows in hundredths of a percent, and the rule by which it sells, which is either a holding time (`{"type": "time", "seconds": 30}`) or a rise and a fall with a time limit. The moment is a Unix time in whole seconds, which means the start of that second, or `{"slot": S, "index": I}`, which means directly after the transaction at that position in the slot. The settings give the bot's delay from deciding to landing, where in its landing slot the order sits (`last`, `first` or `after_trigger`), and what it pays as priority fee and tip in lamports. The replay rounds the delay up to whole slots and measures the length of a slot from the block times around each pick. If those block times span less than 30 seconds or give a length outside 100 to 1,000 milliseconds, the replay uses the main network’s slot length for the decision date. A measured length is only good to a few percent, so a delay may run up to five percent over a whole number of slots before the replay counts the next slot. A slot lasted about 400 milliseconds on the main network until August 2026 and has lasted about 214 milliseconds since October 2026, and a document can fix the length with `slot_ms`, which the replay then takes as exact. Each pick is replayed by itself, so two picks on the same coin do not feel each other. The file [openapi.json](openapi.json) holds the full schema.
+A pick names the coin by its mint address, the moment the bot decided, the SOL it would put in with fees included, the slippage it allows in hundredths of a percent, and the rule by which it sells, which is either a holding time (`{"type": "time", "seconds": 30}`) or a rise and a fall with a time limit. The moment is a Unix time in whole seconds, which means the start of that second, or `{"slot": S, "index": I}`, which means directly after the transaction at that position in the slot. The settings give the bot's delay from deciding to landing, where in its landing slot the order sits (`last`, `first` or `after_trigger`), and what it pays as priority fee and tip in lamports. The replay rounds the delay up to whole slots and measures the length of a slot from the block times around each pick. If those block times span less than 30 seconds or give a length outside 100 to 1,000 milliseconds, the replay uses the main network’s slot length for the decision date. A measured length is only good to a few percent, so a delay may run up to five percent over a whole number of slots before the replay counts the next slot. A slot lasted about 400 milliseconds on the main network until August 2026 and has lasted about 214 milliseconds since October 2026, and a document can fix the length with `slot_ms`, which the replay then takes as exact. A curve order that lands in the coin’s creation slot pays pump.fun’s block 0 tax unless the replay replaces the launching wallet’s own buy, and an order that lands later pays none. If an entry pays the block 0 tax, the replay also places the same order first in the next slot without the tax, so one run shows both ways. The wallet try can show both ways for free on the wallet’s newest buy that paid the tax, and `try WALLET --block0` selects that buy. Each pick is replayed by itself, so two picks on the same coin do not feel each other. The file [openapi.json](openapi.json) holds the full schema.
 
 ## A full run
 
@@ -75,6 +83,8 @@ A full run replays up to 50 picks for 1 USDC, and each pick may look up to 60 mi
 ```
 python replay_client.py buy my_picks.json --keypair wallet.json
 ```
+
+A data pass from [loopholetape.com/data](https://loopholetape.com/data) costs 1 USDC for seven days and covers ten runs per UTC day, and you can pay in SOL from your phone and open a full wallet run in your browser. Give `--key KEY` to `buy` or `results`, or set `LOOPHOLE_PASS`, and the client sends the pass key in the X-Api-Key header.
 
 The client signs nothing above the `--max-usdc` you give it (1 by default) and pays no address but the one the service is paid at, `9HkwyUhDMyjbpSpnyu5xuZ9vRaFQeajnJsavhie7XcsT`. Read it before you give it a key, and use a wallet that holds little. Any other x402 client that speaks the second version of the protocol with plain USDC on Solana works as well, as long as its owner lets it spend 1 USDC in one payment, which is the standard client's own ceiling.
 

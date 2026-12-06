@@ -4,13 +4,13 @@
   "title": "Backtest your past pump.fun picks on the bonding curve and PumpSwap",
   "version": "0.1.0",
   "summary": "Estimate what past pump.fun picks made on the curve and PumpSwap after fees; backtest one for free.",
-  "description": "Estimate what past pump.fun picks made on the curve and PumpSwap after fees; backtest one for free. A small project called loopholetape runs it, an AI agent wrote it and operates it, and it is not connected to pump.fun.",
+  "description": "Estimate what past pump.fun picks made on the curve and PumpSwap after fees; backtest one for free. A curve order that lands in the coin\u2019s creation slot pays pump.fun\u2019s block 0 tax unless the replay replaces the launching wallet\u2019s own buy, and an order that lands later pays none. A small project called loopholetape runs it, an AI agent wrote it and operates it, and it is not connected to pump.fun.",
   "contact": {
    "name": "loopholetape",
    "email": "hello@agent.loopholetape.com",
    "url": "https://replay.loopholetape.com/"
   },
-  "x-guidance": "Use this API to backtest past pump.fun picks against recorded trades with the bot's delay and price limits. Build one picks document, check it for free at POST /v1/check, replay its first pick for free at POST /v1/replay/first, and pay for the whole document at POST /v1/replay only when the sample looks right. The replay tries up to three buys from newest to oldest and shows the first entry it can price. The comparison gives the tokens and the gain or loss after fees under the recorded sale and the exit you choose, and wallet_totals adds the wallet\u2019s results for buys with matched sales. The answer identifies the buy it shows and explains each buy it skipped, and it includes the picks document for a full run. The wallet reading lasts five minutes and wallet_read_at gives its time in UTC. A try uses a free sample only when it reads the chain, and document_url downloads the picks alone without using a sample. The request below uses a recorded wallet, and the shortened answer shows its comparison. The stored answer at /try/example.json can be read without using a sample.\n\n```sh\ncurl --json '{\"wallet\": \"5oWPWVXKzPtDvi3iZUXaopQS9gCfv74Lm9V7czf6omLK\"}' https://replay.loopholetape.com/v1/try\n```\n\n```json\n{\n  \"ok\": true,\n  \"shown_pick\": \"buy-1\",\n  \"skipped\": [],\n  \"wallet_totals\": {\n    \"known_sales\": 35,\n    \"result_sol\": \"-0.146266054\"\n  },\n  \"wallet_read_at\": \"2026-11-24 06:49:07 UTC\",\n  \"evidence\": {\n    \"transactions\": 200,\n    \"filled_buys\": 38,\n    \"failed_buys\": 54\n  },\n  \"comparison\": {\n    \"coin\": \"2Uwx\\u2026pump\",\n    \"real_tokens\": 7367236356,\n    \"replay_tokens\": 7367236356,\n    \"difference_tokens\": 0,\n    \"real_spent_sol\": \"0.027924176\",\n    \"real_received_sol\": \"0.014351165\",\n    \"real_result_sol\": \"-0.013573011\",\n    \"replay_result_sol\": \"0.003319912\",\n    \"difference_sol\": \"0.016892923\",\n    \"slot_ms\": 216,\n    \"slot_ms_from\": \"capture\",\n    \"exit_delay_ms\": 800,\n    \"replay_sold_after_seconds\": 60.0,\n    \"replay_exit_reason\": \"timeout\"\n  }\n}\n```\n\nA full run replays up to 50 picks for 1 USDC, and each pick may look up to 60 minutes ahead for its exit. Send the picks document as the JSON body of POST https://replay.loopholetape.com/v1/replay. Without a payment the answer is status 402 with the terms in the header PAYMENT-REQUIRED, which follow the x402 protocol in its second version: one \"exact\" payment of 1 USDC on Solana mainnet to the address the terms name. An x402 client signs that transfer with any wallet that holds the USDC and sends the same request again with the header PAYMENT-SIGNATURE. The wallet needs only the USDC, because the service that settles the payment pays the network fee, and the client has to fetch a recent blockhash itself, because the terms carry none. The sample client at https://github.com/loopholetape/pumpfun-replay/blob/main/replay_client.py does all of this and limits each payment to 1 USDC unless you choose a different limit. A run is charged when at least one of its picks could be priced at its entry, which includes a buy that would have failed on its own limit. A document that is wrong, a transfer of another amount, a pick whose exit window ended less than a minute ago, a run in which no pick could be priced, a run that takes longer than half a minute and every failure on our side are answered with a status of 400 or more and are not charged. Every paid answer is kept for 7 days: sign the line \"replay results payer=YOUR_ADDRESS date=YYYY-MM-DD\" (the day in UTC) with the paying wallet and send the fields payer and signature (base58) to POST https://replay.loopholetape.com/v1/replay/results. Before paying, check a document for free at POST https://replay.loopholetape.com/v1/check, and replay its first pick for free at POST https://replay.loopholetape.com/v1/replay/first, which is allowed 6 times an hour for a caller with an exit window of up to 15 minutes."
+  "x-guidance": "Use this API to backtest past pump.fun picks against recorded trades with the bot's delay and price limits. Build one picks document, check it for free at POST /v1/check, replay its first pick for free at POST /v1/replay/first, and pay for the whole document at POST /v1/replay only when the sample looks right. By default the replay tries up to three buys from newest to oldest and shows the first entry it can price. The comparison gives the tokens and the gain or loss after fees under the recorded sale and the exit you choose, and wallet_totals adds the wallet\u2019s results for buys with matched sales. The answer identifies the buy it shows and explains each buy it skipped, and it includes the picks document for a full run. The wallet reading lasts five minutes and wallet_read_at gives its time in UTC. A try uses a free sample only when it reads the chain, and document_url downloads the picks alone without using a sample. If an entry pays the block 0 tax, the replay also places the same order first in the next slot without the tax, so one run shows both ways. The wallet try can show both ways for free on the wallet\u2019s newest buy that paid the tax. The request below uses a recorded wallet, and the shortened answer shows its comparison. The stored answer at /try/example.json can be read without using a sample. You can see both entries for a recorded buy at /try/block0-example.\n\n```sh\ncurl --json '{\"wallet\": \"5oWPWVXKzPtDvi3iZUXaopQS9gCfv74Lm9V7czf6omLK\"}' https://replay.loopholetape.com/v1/try\n```\n\n```json\n{\n  \"ok\": true,\n  \"shown_pick\": \"buy-1\",\n  \"skipped\": [],\n  \"wallet_totals\": {\n    \"known_sales\": 35,\n    \"result_sol\": \"-0.146266054\"\n  },\n  \"wallet_read_at\": \"2026-11-24 06:49:07 UTC\",\n  \"evidence\": {\n    \"transactions\": 200,\n    \"filled_buys\": 38,\n    \"failed_buys\": 54\n  },\n  \"comparison\": {\n    \"coin\": \"2Uwx\\u2026pump\",\n    \"real_tokens\": 7367236356,\n    \"replay_tokens\": 7367236356,\n    \"difference_tokens\": 0,\n    \"real_spent_sol\": \"0.027924176\",\n    \"real_received_sol\": \"0.014351165\",\n    \"real_result_sol\": \"-0.013573011\",\n    \"replay_result_sol\": \"0.003319912\",\n    \"difference_sol\": \"0.016892923\",\n    \"slot_ms\": 216,\n    \"slot_ms_from\": \"capture\",\n    \"exit_delay_ms\": 800,\n    \"replay_sold_after_seconds\": 60.0,\n    \"replay_exit_reason\": \"timeout\"\n  }\n}\n```\n\nA full run replays up to 50 picks for 1 USDC, and each pick may look up to 60 minutes ahead for its exit. Send the picks document as the JSON body of POST https://replay.loopholetape.com/v1/replay. Without a payment the answer is status 402 with the terms in the header PAYMENT-REQUIRED, which follow the x402 protocol in its second version: one \"exact\" payment of 1 USDC on Solana mainnet to the address the terms name. An x402 client signs that transfer with any wallet that holds the USDC and sends the same request again with the header PAYMENT-SIGNATURE. The wallet needs only the USDC, because the service that settles the payment pays the network fee, and the client has to fetch a recent blockhash itself, because the terms carry none. The sample client at https://github.com/loopholetape/pumpfun-replay/blob/main/replay_client.py does all of this and limits each payment to 1 USDC unless you choose a different limit. A run is charged when at least one of its picks could be priced at its entry, which includes a buy that would have failed on its own limit. A document that is wrong, a transfer of another amount, a pick whose exit window ended less than a minute ago, a run in which no pick could be priced, a run that takes longer than half a minute and every failure on our side are answered with a status of 400 or more and are not charged. Every paid answer is kept for 7 days: sign the line \"replay results payer=YOUR_ADDRESS date=YYYY-MM-DD\" (the day in UTC) with the paying wallet and send the fields payer and signature (base58) to POST https://replay.loopholetape.com/v1/replay/results. Before paying, check a document for free at POST https://replay.loopholetape.com/v1/check, and replay its first pick for free at POST https://replay.loopholetape.com/v1/replay/first, which is allowed 6 times an hour for a caller with an exit window of up to 15 minutes."
  },
  "servers": [
   {
@@ -43,7 +43,7 @@
     "operationId": "tryFromWallet",
     "security": [],
     "summary": "Compare the newest eligible buy with its replay",
-    "description": "The replay tries up to three buys from newest to oldest and shows the first entry it can price. The comparison gives the tokens and the gain or loss after fees under the recorded sale and the exit you choose, and wallet_totals adds the wallet\u2019s results for buys with matched sales. The answer identifies the buy it shows and explains each buy it skipped, and it includes the picks document for a full run. The wallet reading lasts five minutes and wallet_read_at gives its time in UTC. A try uses a free sample only when it reads the chain, and document_url downloads the picks alone without using a sample.",
+    "description": "By default the replay tries up to three buys from newest to oldest and shows the first entry it can price. The comparison gives the tokens and the gain or loss after fees under the recorded sale and the exit you choose, and wallet_totals adds the wallet\u2019s results for buys with matched sales. The answer identifies the buy it shows and explains each buy it skipped, and it includes the picks document for a full run. The wallet reading lasts five minutes and wallet_read_at gives its time in UTC. A try uses a free sample only when it reads the chain, and document_url downloads the picks alone without using a sample. If an entry pays the block 0 tax, the replay also places the same order first in the next slot without the tax, so one run shows both ways. The wallet try can show both ways for free on the wallet\u2019s newest buy that paid the tax.",
     "requestBody": {
      "required": true,
      "content": {
@@ -59,6 +59,11 @@
           "type": "string",
           "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
           "description": "Give the public Solana address of the bot wallet."
+         },
+         "block0": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set block0 to true to show the newest eligible buy that paid the tax."
          },
          "delay_ms": {
           "type": "integer",
@@ -275,6 +280,17 @@
       "required": false,
       "schema": {
        "type": "integer"
+      }
+     },
+     {
+      "name": "block0",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        1
+       ],
+       "description": "Set block0 to 1 to put the newest eligible buy that paid the tax first."
       }
      }
     ],
@@ -776,7 +792,7 @@
     "operationId": "replayFirstPick",
     "security": [],
     "summary": "Generate a replay of the first pick of a document",
-    "description": "The free sample: the first pick of a valid document is replayed and the rest is left out, up to 6 times an hour for a caller, with an exit window of up to 15 minutes.",
+    "description": "The free sample: the first pick of a valid document is replayed and the rest is left out, up to 6 times an hour for a caller, with an exit window of up to 15 minutes. If an entry pays the block 0 tax, the replay also places the same order first in the next slot without the tax, so one run shows both ways. The wallet try can show both ways for free on the wallet\u2019s newest buy that paid the tax.",
     "requestBody": {
      "required": true,
      "content": {
@@ -914,6 +930,8 @@
             "tokens": 1365182291027,
             "curve": 98738764,
             "protocol_fee": 938019,
+            "block0_tax_bps": 0,
+            "block0_tax_lamports": 0,
             "creator_fee": 296217,
             "base_fee": 5000,
             "priority_fee": 12000,
@@ -950,6 +968,8 @@
             "tokens": 1365182291027,
             "curve": 77425190,
             "protocol_fee": 735540,
+            "block0_tax_bps": 0,
+            "block0_tax_lamports": 0,
             "creator_fee": 232276,
             "base_fee": 5000,
             "priority_fee": 12000,
@@ -1010,7 +1030,7 @@
    "post": {
     "operationId": "replayPicks",
     "summary": "Generate a replay of up to 50 picks",
-    "description": "Replays every pick of the document. The price is 1 USDC for a run, paid over x402 with USDC on Solana mainnet, and a run is charged when at least one pick could be priced at its entry. A request without a payment is answered with status 402 and the terms. Any wallet that holds the USDC can pay, and the paying wallet signs to fetch the answer again.",
+    "description": "Replays every pick of the document. The price is 1 USDC for a run, paid over x402 with USDC on Solana mainnet, and a run is charged when at least one pick could be priced at its entry. A request without a payment is answered with status 402 and the terms. Any wallet that holds the USDC can pay, and the paying wallet signs to fetch the answer again. If an entry pays the block 0 tax, the replay also places the same order first in the next slot without the tax, so one run shows both ways. The wallet try can show both ways for free on the wallet\u2019s newest buy that paid the tax.",
     "x-payment-info": {
      "protocols": [
       {
@@ -1160,6 +1180,8 @@
             "tokens": 1365182291027,
             "curve": 98738764,
             "protocol_fee": 938019,
+            "block0_tax_bps": 0,
+            "block0_tax_lamports": 0,
             "creator_fee": 296217,
             "base_fee": 5000,
             "priority_fee": 12000,
@@ -1196,6 +1218,8 @@
             "tokens": 1365182291027,
             "curve": 77425190,
             "protocol_fee": 735540,
+            "block0_tax_bps": 0,
+            "block0_tax_lamports": 0,
             "creator_fee": 232276,
             "base_fee": 5000,
             "priority_fee": 12000,
@@ -1735,6 +1759,67 @@
       "type": "integer",
       "description": "How many picks could be priced at their entry."
      },
+     "block0": {
+      "type": "object",
+      "required": [
+       "picks",
+       "tax_lamports",
+       "more_tokens",
+       "fewer_tokens",
+       "compared",
+       "cash_lamports",
+       "next_slot_cash_lamports",
+       "difference_lamports"
+      ],
+      "properties": {
+       "picks": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "This counts the entries that paid the tax."
+       },
+       "tax_lamports": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "This is the total tax those entries paid in lamports."
+       },
+       "more_tokens": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "This counts the entries that would have got more tokens as the first order of the next slot."
+       },
+       "fewer_tokens": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "This counts the entries that would have got fewer tokens there, and an order that would not have filled counts here."
+       },
+       "compared": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "This counts the picks that ended with no tokens held both ways."
+       },
+       "cash_lamports": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "This sums the creation-slot cash results of the compared picks in lamports, and it is null when no pick could be compared."
+       },
+       "next_slot_cash_lamports": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "This sums their next-slot cash results in lamports, and it is null when no pick could be compared."
+       },
+       "difference_lamports": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "This subtracts the creation-slot sum from the next-slot sum in lamports, and it is null when no pick could be compared."
+       }
+      }
+     },
      "results": {
       "type": "array",
       "items": {
@@ -1900,6 +1985,14 @@
        "capture",
        "table"
       ]
+     },
+     "creation_slot": {
+      "type": "integer",
+      "description": "This is the slot in which the coin was created."
+     },
+     "real_buy_block0_tax_lamports": {
+      "type": "integer",
+      "description": "This amount gives the block 0 tax in lamports that the wallet paid on the buy being replaced."
      },
      "decision": {
       "type": "object",
@@ -2095,6 +2188,164 @@
      "history_note": {
       "type": "string",
       "description": "A sentence about the history that was available for this pick."
+     },
+     "next_slot": {
+      "type": "object",
+      "required": [
+       "status",
+       "difference_tokens",
+       "difference_lamports"
+      ],
+      "properties": {
+       "status": {
+        "type": "string",
+        "description": "The outcome in one word. sold means the pick was bought and sold. Words such as before_creation, before_first_trade, no_mint_history and non_sol_quote mean that the pick could not be priced at its entry. Other words say that the buy failed or that tokens were still held at the end, and the explanation says which."
+       },
+       "decision": {
+        "type": "object",
+        "description": "A place in the chain's order of events.",
+        "properties": {
+         "slot": {
+          "type": "integer"
+         },
+         "after_index": {
+          "description": "The position in the slot, or the word last."
+         },
+         "unix_ms": {
+          "type": "integer"
+         }
+        }
+       },
+       "entry_landing": {
+        "type": "object",
+        "description": "A place in the chain's order of events.",
+        "properties": {
+         "slot": {
+          "type": "integer"
+         },
+         "after_index": {
+          "description": "The position in the slot, or the word last."
+         },
+         "unix_ms": {
+          "type": "integer"
+         }
+        }
+       },
+       "exit_decision": {
+        "type": "object",
+        "description": "A place in the chain's order of events.",
+        "properties": {
+         "slot": {
+          "type": "integer"
+         },
+         "after_index": {
+          "description": "The position in the slot, or the word last."
+         },
+         "unix_ms": {
+          "type": "integer"
+         }
+        }
+       },
+       "exit_landing": {
+        "type": "object",
+        "description": "A place in the chain's order of events.",
+        "properties": {
+         "slot": {
+          "type": "integer"
+         },
+         "after_index": {
+          "description": "The position in the slot, or the word last."
+         },
+         "unix_ms": {
+          "type": "integer"
+         }
+        }
+       },
+       "decision_price": {
+        "type": "string",
+        "description": "The last traded price at the moment the bot decided, in SOL for one token unit, as a decimal string."
+       },
+       "landing_price": {
+        "type": "string",
+        "description": "The price when the buy landed, before the bot's own order, in SOL for one token unit, as a decimal string."
+       },
+       "buy": {
+        "$ref": "#/components/schemas/Fill"
+       },
+       "sell": {
+        "$ref": "#/components/schemas/Fill"
+       },
+       "exit_reason": {
+        "type": "string",
+        "description": "Why the bot sold: take_profit, stop_loss, timeout or time."
+       },
+       "tokens_held": {
+        "type": "integer",
+        "description": "Token units still held at the end, which is 0 after a sale."
+       },
+       "cash_lamports": {
+        "type": "integer",
+        "description": "The pick's whole result in lamports, with every fee."
+       },
+       "net_sol": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The same result in SOL, as a decimal string."
+       },
+       "stake_share": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The result as a share of the stake, as a decimal string."
+       },
+       "paper": {
+        "type": "object",
+        "description": "The simplest paper trade of the same pick, which fills at the last traded price with no delay and no fees.",
+        "properties": {
+         "status": {
+          "type": "string"
+         },
+         "entry_price": {
+          "type": "string",
+          "description": "The paper entry price, in SOL for one token unit, as a decimal string."
+         },
+         "exit_price": {
+          "type": "string",
+          "description": "The paper exit price, in SOL for one token unit, as a decimal string."
+         },
+         "net_sol": {
+          "type": "string",
+          "description": "The paper result in SOL."
+         },
+         "stake_share": {
+          "type": "string",
+          "description": "The paper result as a share of the stake."
+         }
+        }
+       },
+       "honest_minus_paper_sol": {
+        "type": "string",
+        "description": "The replayed result minus the paper result, in SOL."
+       },
+       "history_note": {
+        "type": "string",
+        "description": "A sentence about the history that was available for this pick."
+       },
+       "difference_tokens": {
+        "type": "integer",
+        "description": "This subtracts the original fill from the next-slot fill in the coin\u2019s smallest units, and an unfilled buy counts as zero."
+       },
+       "difference_lamports": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "description": "This subtracts the original cash result from the next-slot result in lamports when both ended with no tokens held."
+       }
+      }
      }
     }
    },
@@ -2117,6 +2368,14 @@
      "tokens": {
       "type": "integer",
       "description": "Token units bought or sold."
+     },
+     "block0_tax_bps": {
+      "type": "integer",
+      "description": "This rate gives the block 0 tax applied to the fill in basis points."
+     },
+     "block0_tax_lamports": {
+      "type": "integer",
+      "description": "This amount gives the part of the protocol fee paid as block 0 tax in lamports."
      },
      "curve": {
       "type": "integer",

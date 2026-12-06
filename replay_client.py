@@ -10,8 +10,9 @@ carries no payment with status 402 and its terms, this script signs one USDC tra
 name, and sends the request again with that signed transfer in a header. The service that settles the payment pays the
 network fee, so the wallet needs USDC and no SOL.
 
-What this script does with your key: it reads the keypair file you name, signs that one transfer (or, for "results",
-one line of text), and never writes the key anywhere or sends it to anyone. It talks to two addresses only: the replay
+For buy and results you can give a data pass with --key or LOOPHOLE_PASS, and the client sends the key to the
+replay in the X-Api-Key header. When you use a signing wallet, the client reads the keypair file you name and signs
+one transfer or one line of text for recovery, and the signing key stays on your machine. It talks to two addresses only: the replay
 service and a Solana RPC node, which it asks for a recent blockhash. Read it before you give it a key, as you should
 with any script that asks for one, and use a wallet that holds little.
 
@@ -149,11 +150,13 @@ def main():
     ap = argparse.ArgumentParser(description='Client for the replay for pump.fun bots.')
     ap.add_argument('command', choices=['try', 'check', 'sample', 'buy', 'results'])
     ap.add_argument('picks', nargs='?', help='a wallet address for try or a JSON picks file for check, sample or buy')
+    ap.add_argument('--block0', action='store_true', help='Show the newest eligible buy that paid the block 0 tax.')
     ap.add_argument('--wallet', help='buy the picks from this public wallet address')
     ap.add_argument('--up', help='sell after this percentage rise')
     ap.add_argument('--down', help='sell after this percentage fall')
     ap.add_argument('--seconds', type=int, help='sell after this many seconds, or earlier if a percentage is reached')
     ap.add_argument('--delay-ms', type=int, help='allow this many milliseconds for the entry order to land')
+    ap.add_argument('--key', help='Use a data pass to buy a run or read its saved answers.')
     ap.add_argument('--keypair', help='the wallet that pays: a Solana keypair file (a JSON list of 64 numbers)')
     ap.add_argument('--max-usdc', type=spending_limit, default=Decimal(1), help='never sign a payment above this (default 1)')
     ap.add_argument('--service', default=SERVICE)
@@ -161,6 +164,10 @@ def main():
     ap.add_argument('--rpc', default=RPC, help='a Solana RPC node, asked for a recent blockhash and nothing else')
     ap.add_argument('--out', help='write the full answer to this file')
     a = ap.parse_args()
+    if a.key is not None and a.command not in ('buy', 'results'):
+        ap.error('Use a data pass with the buy or results command.')
+    pass_key = a.key if a.key is not None else os.getenv('LOOPHOLE_PASS')
+    pass_headers = {'X-Api-Key': pass_key} if pass_key else {}
     base = a.service.rstrip('/') + '/'
 
     wallet = a.picks if a.command == 'try' else a.wallet
@@ -179,6 +186,10 @@ def main():
         options['exit'] = rule
     elif a.seconds is not None:
         options['exit'] = dict(type='time', seconds=a.seconds)
+    if a.block0:
+        if a.command != 'try':
+            ap.error('Use --block0 with the try command.')
+        options['block0'] = True
     if a.delay_ms is not None:
         options['delay_ms'] = a.delay_ms
     if options and not wallet:
@@ -193,16 +204,18 @@ def main():
             Path(a.out).write_bytes(raw)
         return
 
+    if a.command in ('buy', 'results') and not (pass_key or a.keypair):
+        ap.error('Give a data pass with --key or LOOPHOLE_PASS, or use --keypair for the wallet that pays over x402.')
     if a.command == 'results':
-        if not a.keypair:
-            sys.exit('results needs --keypair, the wallet that paid.')
-        kp = keypair(a.keypair)
-        line = 'replay results payer=%s date=%s' % (kp.pubkey(), time.strftime('%Y-%m-%d', time.gmtime()))
-        query = {'payer': str(kp.pubkey()), 'signature': str(kp.sign_message(line.encode()))}
+        query = {}
+        if not pass_key:
+            kp = keypair(a.keypair)
+            line = 'replay results payer=%s date=%s' % (kp.pubkey(), time.strftime('%Y-%m-%d', time.gmtime()))
+            query = {'payer': str(kp.pubkey()), 'signature': str(kp.sign_message(line.encode()))}
         runs = []
         pending = needs_review = 0
         while True:
-            st, _, raw = post(base + 'v1/replay/results', json.dumps(query).encode())
+            st, _, raw = post(base + 'v1/replay/results', json.dumps(query).encode(), pass_headers)
             out = said(raw)
             print(out.get('message') or 'The wallet did not receive a readable answer.')
             if st != 200 or out.get('ok') is not True:
@@ -210,7 +223,8 @@ def main():
             pending += out.get('pending', 0)
             needs_review += out.get('needs_review', 0)
             for run in out.get('runs') or []:
-                print('This run was paid with transaction %s.' % run.get('transaction'))
+                if not pass_key:
+                    print('This run was paid with transaction %s.' % run.get('transaction'))
                 show(run.get('answer') or {})
                 runs.append(run)
             if not out.get('next_cursor'):
@@ -224,8 +238,6 @@ def main():
         return
 
     if wallet:
-        if not a.keypair:
-            ap.error('The buy command needs the keypair of the paying wallet.')
         query = dict(wallet=wallet, **options)
         if 'exit' in query:
             query['exit'] = json.dumps(query['exit'], separators=(',', ':'))
@@ -248,8 +260,16 @@ def main():
             sys.exit(1)
         return
 
-    if not a.keypair:
-        sys.exit('buy needs --keypair, the wallet that pays.')
+    if pass_key:
+        st, _, raw = post(base + 'v1/replay', body, pass_headers)
+        out = said(raw)
+        show(out)
+        if a.out:
+            Path(a.out).write_bytes(raw)
+        if st != 200 or not isinstance(out.get('results'), list):
+            sys.exit(1)
+        return
+
     url = base + 'v1/replay'
     st, headers, raw = post(url, body)
     if st != 402:
