@@ -13,7 +13,7 @@ python replay_client.py try YOUR_WALLET
 python replay_client.py try YOUR_WALLET --up 50 --down 10 --seconds 30
 ```
 
-The answer also holds the wallet's last buys, up to fifty of them, as a picks document, and one line buys the full run over all of them for 1 USDC, paid from any wallet that holds that much USDC.
+The answer also holds up to fifty usable buys from the wallet’s newest 200 transactions as a picks document, and one line buys the full run over all of them for 1 USDC, paid from any wallet that holds that much USDC.
 
 ```
 python replay_client.py buy --wallet YOUR_WALLET --keypair your-keypair.json
@@ -21,7 +21,7 @@ python replay_client.py buy --wallet YOUR_WALLET --keypair your-keypair.json
 
 ## Was the creation slot worth pump.fun's block 0 tax?
 
-Since December 4, 2026, pump.fun charges 1 percent on every buy and sale that lands in the slot in which a coin was created, to every wallet but the one named as its creator, which the guide at [loopholetape.com/errors/block0-tax](https://loopholetape.com/errors/block0-tax) explains with the transaction that set the rate. With `--block0` the try picks the wallet's newest buy that paid this tax and prices it twice, once where it really landed and once as the first order of the next slot without the tax, so you see what the first block cost and what it bought. A full run does the same for every taxed buy among the wallet's last buys.
+Since December 4, 2026, pump.fun charges 1 percent on every buy and sale that lands in the slot in which a coin was created, to every wallet but the one named as its creator, which the guide at [loopholetape.com/errors/block0-tax](https://loopholetape.com/errors/block0-tax) explains with the transaction that set the rate. With `--block0` the try picks the wallet's newest buy that paid this tax and prices it twice, once where it really landed and once as the first order of the next slot without the tax, so you see what the first block cost and what it bought. A full run does the same for each taxed entry it prices. A wallet run paid with a data pass reads back up to 5,000 transactions or seven days, and with `--block0` it gives the first places among its fifty picks to buys that paid the tax.
 
 ```
 python replay_client.py try YOUR_WALLET --block0

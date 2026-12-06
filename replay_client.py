@@ -2,7 +2,7 @@
 """replay_client.py: a small client for the replay for pump.fun bots at https://replay.loopholetape.com/.
 
 It compares a wallet’s latest eligible buy for free with "try WALLET", and "buy --wallet WALLET" downloads the
-wallet’s picks and buys their replay. Give --up and --down as percentages and --seconds as the time limit, or give
+wallet’s picks and buys their replay over x402, or sends the wallet in one request when a pass pays. Give --up and --down as percentages and --seconds as the time limit, or give
 --seconds alone for a fixed holding time. It also checks a picks file, samples its first buy and recovers paid runs.
 Any wallet that holds the USDC can pay, and that wallet signs to fetch the answer again. To buy over x402,
 the service answers a request that
@@ -150,7 +150,7 @@ def main():
     ap = argparse.ArgumentParser(description='Client for the replay for pump.fun bots.')
     ap.add_argument('command', choices=['try', 'check', 'sample', 'buy', 'results'])
     ap.add_argument('picks', nargs='?', help='a wallet address for try or a JSON picks file for check, sample or buy')
-    ap.add_argument('--block0', action='store_true', help='Show the newest eligible buy that paid the block 0 tax.')
+    ap.add_argument('--block0', action='store_true', help='Show a taxed buy in the free try or give taxed buys the first places in a wallet run paid with a pass.')
     ap.add_argument('--wallet', help='buy the picks from this public wallet address')
     ap.add_argument('--up', help='sell after this percentage rise')
     ap.add_argument('--down', help='sell after this percentage fall')
@@ -187,8 +187,8 @@ def main():
     elif a.seconds is not None:
         options['exit'] = dict(type='time', seconds=a.seconds)
     if a.block0:
-        if a.command != 'try':
-            ap.error('Use --block0 with the try command.')
+        if a.command != 'try' and not (a.command == 'buy' and a.wallet and pass_key):
+            ap.error('Use --block0 with a free try or a wallet run paid with a data pass.')
         options['block0'] = True
     if a.delay_ms is not None:
         options['delay_ms'] = a.delay_ms
@@ -237,7 +237,9 @@ def main():
             Path(a.out).write_text(json.dumps(out, indent=1))
         return
 
-    if wallet:
+    if wallet and pass_key:
+        body = json.dumps(dict(wallet=wallet, **options)).encode()
+    elif wallet:
         query = dict(wallet=wallet, **options)
         if 'exit' in query:
             query['exit'] = json.dumps(query['exit'], separators=(',', ':'))
